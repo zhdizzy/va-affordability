@@ -452,16 +452,19 @@ export const stateTaxData = {
     avgPropertyTaxRate: 0.0123,
     assessmentRatio: 0.7,  // statewide typical; NYC Class 1 is ~0.06 and is a real outlier
     flagged: true,
-    flagNote: "S1183 (signed Dec 2025, effective Jan 2, 2026) allows municipalities to grant full exemption to 100% disabled veterans — but it's opt-in by locality. Below 100%, the Alternative Veterans' Exemption (RPTL §458-a) provides: 15% off assessed value for wartime service (cap $12K), +10% for combat zone (cap $8K), +half of disability rating off assessed value (cap $40K base, up to $250K in high-appreciation areas). All caps vary by municipality. Must apply by March 1.",
+    flagNote: "S1183 (signed Dec 2025, effective Jan 2, 2026) allows municipalities to grant a full exemption to permanently and totally disabled veterans (RPTL 458-a(11)), but only where the locality adopted it. It is not counted in this estimate; ask your assessor whether your town adopted it. Below 100%, the Alternative Veterans' Exemption (RPTL §458-a) provides: 15% off assessed value for wartime service (cap $12K), +10% for combat zone (cap $8K), +half of disability rating off assessed value (cap $40K base, up to $250K in high-appreciation areas). All caps vary by municipality. Must apply by March 1.",
     sources: [
       { label: "NY Tax Dept Veterans' Exemptions (incl. RPTL 458-a(11))", url: "https://www.tax.ny.gov/pit/property/exemption/vetexempt.htm" },
       { label: "NY Tax Dept Alt Veterans' Exemption", url: "https://www.tax.ny.gov/pit/property/exemption/altvetexempt.htm" }
     ],
     veteranExemption: {
       tiers: [
-        { minRating: 100, requiresPT: true, type: "full", description: "Primary residence fully exempt from taxation, special district charges and special ad valorem levies for veterans VA-rated permanently and totally disabled from military service. Added as a local option by L.2025 ch.672, made mandatory by L.2026 ch.77, then returned to a LOCAL OPTION by the 2026-27 budget (L.2026 ch.59 Part EE); modeled as if your town adopted it. First applies to assessment rolls with taxable status dates on or after 10/1/2026 — for most towns that is the 2027 roll. Whether TDIU-based P&T qualifies is not yet resolved in state guidance (RPTL 458-a(11))" },
-        { minRating: 10, requiresPT: false, type: "fixed_amount", basis: "assessed", value: 40000, prorated: true, description: "Alternative Veterans Exemption, disability portion: assessed value reduced by half your VA disability rating, basic maximum $40,000. Localities may set maximums from $20,000 to $250,000, so check yours (RPTL 458-a)" }
+        { minRating: 10, requiresPT: false, type: "fixed_amount", basis: "assessed", value: 40000, prorated: true, description: "Alternative Veterans Exemption, disability portion: assessed value reduced by half your VA disability rating, basic maximum $40,000. Localities may set maximums from $20,000 to $250,000, so check yours (RPTL 458-a). New York's full exemption for permanently and totally disabled veterans (RPTL 458-a(11)) applies only where your county, city, town, village, or school district adopted it, so it is not counted here. Ask your assessor whether yours has." }
       ],
+      // localOptionNote: RPTL 458-a(11) is a local option (NYS Tax Dept veterans exemption page, updated Oct 30, 2026, read 12/4/26:
+      // "Counties, cities, towns, villages, and school districts have the option to offer this exemption"). Its "full" tier was
+      // removed from tiers on 12/4/26 so no tool credits it statewide; state-benefits and property-tax treat it the same way.
+      localOptionNote: "New York's full exemption for permanently and totally disabled veterans (RPTL 458-a(11)) applies only where your county, city, town, village, or school district adopted it, so it is not counted here. Ask your assessor whether yours has.",
       defaultDescription: "Alternative Veterans Exemption may still apply for wartime or combat service"
     }
   },

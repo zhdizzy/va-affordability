@@ -74,7 +74,7 @@ try {
   check(/Your limit:/.test(shared), 'binding constraint chip present');
   const amounts = [...shared.matchAll(/class="nc-amount">\$([\d,]+)</g)].map(m => +m[1].replace(/,/g, ''));
   check(amounts.length === 2 && amounts[0] > 0 && amounts[1] > 0 && amounts[1] <= amounts[0], 'approved ≥ comfortable > 0', amounts.join(' / '));
-  check(/Tax-free VA compensation:\s*<strong>\$4,319\/mo/.test(shared), '100% w/ spouse+1 child comp line = $4,319', (shared.match(/Tax-free VA compensation:[^<]*<strong>[^<]*/) || [''])[0]);
+  check(/Tax-free VA compensation:\s*<strong>\$4,474\/mo/.test(shared), '100% w/ spouse+1 child comp line = $4,474', (shared.match(/Tax-free VA compensation:[^<]*<strong>[^<]*/) || [''])[0]);
   check(/Sets your limit/.test(shared), 'ceilings table marks binding row');
   check(/South, family of 3/.test(shared), 'TX → South, family size 3');
   check(/1,800 sq ft × 14¢/.test(shared), 'maintenance line uses sqft');

@@ -217,27 +217,27 @@ export const STATE_TAX = {
 };
 
 // VA disability compensation (monthly, tax-free) — single veteran, no dependents
-// Source: VA.gov 2026 rates (effective Dec 1, 2025)
+// Source: VA.gov rates effective December 1, 2026
 export const VA_DISABILITY_MONTHLY = {
-    0: 0, 10: 180.42, 20: 356.66, 30: 552.47, 40: 795.84,
-    50: 1132.90, 60: 1435.02, 70: 1808.45, 80: 2102.15,
-    90: 2362.30, 100: 3938.58
+    0: 0, 10: 186.92, 20: 369.50, 30: 572.36, 40: 824.49,
+    50: 1173.68, 60: 1486.68, 70: 1873.55, 80: 2177.83,
+    90: 2447.34, 100: 4080.37
 };
 
 
 // Dependent-aware VA table — ported 8/12/26 from 100-pt's audited
-// compensationRates (Dec 1, 2025 rates, verified Aug 2026). Dependents raise
+// compensationRates. Values are VA's rates effective December 1, 2026. Dependents raise
 // compensation at 30%+ only. VA_DISABILITY_MONTHLY above stays as the
 // single-veteran column for backward compatibility.
 export const VA_DISABILITY_TABLE = {
-    30:  { veteran: 552.47, withSpouse: 617.47, with1Child: 596.47, withSpouseAnd1Child: 666.47, additionalChildUnder18: 32 },
-    40:  { veteran: 795.84, withSpouse: 882.84, with1Child: 853.84, withSpouseAnd1Child: 947.84, additionalChildUnder18: 43 },
-    50:  { veteran: 1132.90, withSpouse: 1241.90, with1Child: 1205.90, withSpouseAnd1Child: 1322.90, additionalChildUnder18: 54 },
-    60:  { veteran: 1435.02, withSpouse: 1566.02, with1Child: 1523.02, withSpouseAnd1Child: 1663.02, additionalChildUnder18: 65 },
-    70:  { veteran: 1808.45, withSpouse: 1961.45, with1Child: 1910.45, withSpouseAnd1Child: 2074.45, additionalChildUnder18: 76 },
-    80:  { veteran: 2102.15, withSpouse: 2277.15, with1Child: 2219.15, withSpouseAnd1Child: 2406.15, additionalChildUnder18: 87 },
-    90:  { veteran: 2362.30, withSpouse: 2559.30, with1Child: 2494.30, withSpouseAnd1Child: 2704.30, additionalChildUnder18: 98 },
-    100: { veteran: 3938.58, withSpouse: 4158.17, with1Child: 4085.43, withSpouseAnd1Child: 4318.99, additionalChildUnder18: 109.11 }
+    30:  { veteran: 572.36, withSpouse: 640.36, with1Child: 617.36, withSpouseAnd1Child: 690.36, additionalChildUnder18: 33 },
+    40:  { veteran: 824.49, withSpouse: 915.49, with1Child: 884.49, withSpouseAnd1Child: 981.49, additionalChildUnder18: 45 },
+    50:  { veteran: 1173.68, withSpouse: 1286.68, with1Child: 1249.68, withSpouseAnd1Child: 1370.68, additionalChildUnder18: 56 },
+    60:  { veteran: 1486.68, withSpouse: 1622.68, with1Child: 1577.68, withSpouseAnd1Child: 1722.68, additionalChildUnder18: 67 },
+    70:  { veteran: 1873.55, withSpouse: 2032.55, with1Child: 1979.55, withSpouseAnd1Child: 2148.55, additionalChildUnder18: 79 },
+    80:  { veteran: 2177.83, withSpouse: 2359.83, with1Child: 2298.83, withSpouseAnd1Child: 2492.83, additionalChildUnder18: 90 },
+    90:  { veteran: 2447.34, withSpouse: 2651.34, with1Child: 2583.34, withSpouseAnd1Child: 2801.34, additionalChildUnder18: 101 },
+    100: { veteran: 4080.37, withSpouse: 4307.87, with1Child: 4232.51, withSpouseAnd1Child: 4474.47, additionalChildUnder18: 113.04 }
 };
 
 /** Monthly VA compensation for a rating + family shape (spouse, child count). */
@@ -255,23 +255,23 @@ export function vaMonthlyFor(rating, hasSpouse, numChildren) {
 }
 
 
-// SMC table — ported 8/12/26 from 100-pt's audited smcRates (Dec 1 2025,
-// verified against VA.gov raw tables Aug 2026; half-steps are floor-of-mean,
-// NOT COLA-multiplied). Levels replace the schedular rate; K stacks on top,
+// SMC table — ported 8/12/26 from 100-pt's audited smcRates. Values are VA's
+// rates effective December 1, 2026; half-steps are VA's printed cells,
+// NOT COLA-multiplied. Levels replace the schedular rate; K stacks on top,
 // capped per 38 CFR 3.350(a): at the L rate when riding a schedular rating
 // or S, at the O rate when riding L through N-1/2, nothing at O/R.
 export const SMC_RATES = {
-    "K":     { veteran: 139.87, isAddOn: true },
-    "S":     { veteran: 4408.53, withSpouse: 4628.12, with1Child: 4555.38, withSpouseAnd1Child: 4788.94, additionalChildUnder18: 109.11 },
-    "L":     { veteran: 4900.83, withSpouse: 5120.42, with1Child: 5047.68, withSpouseAnd1Child: 5281.24, additionalChildUnder18: 109.11 },
-    "L-1/2": { veteran: 5154.00, withSpouse: 5373.59, with1Child: 5300.85, withSpouseAnd1Child: 5534.41, additionalChildUnder18: 109.11 },
-    "M":     { veteran: 5408.55, withSpouse: 5628.14, with1Child: 5555.40, withSpouseAnd1Child: 5788.96, additionalChildUnder18: 109.11 },
-    "M-1/2": { veteran: 5780.00, withSpouse: 5999.59, with1Child: 5926.85, withSpouseAnd1Child: 6160.41, additionalChildUnder18: 109.11 },
-    "N":     { veteran: 6152.64, withSpouse: 6372.23, with1Child: 6299.49, withSpouseAnd1Child: 6533.05, additionalChildUnder18: 109.11 },
-    "N-1/2": { veteran: 6514.00, withSpouse: 6733.59, with1Child: 6660.85, withSpouseAnd1Child: 6894.41, additionalChildUnder18: 109.11 },
-    "O/P":   { veteran: 6877.12, withSpouse: 7096.71, with1Child: 7023.97, withSpouseAnd1Child: 7257.53, additionalChildUnder18: 109.11 },
-    "R.1":   { veteran: 9826.88, withSpouse: 10046.47, with1Child: 9973.73, withSpouseAnd1Child: 10207.29, additionalChildUnder18: 109.11 },
-    "R.2":   { veteran: 11271.67, withSpouse: 11491.26, with1Child: 11418.52, withSpouseAnd1Child: 11652.08, additionalChildUnder18: 109.11 }
+    "K":     { veteran: 144.91, isAddOn: true },
+    "S":     { veteran: 4567.24, withSpouse: 4794.74, with1Child: 4719.38, withSpouseAnd1Child: 4961.34, additionalChildUnder18: 113.04 },
+    "L":     { veteran: 5077.26, withSpouse: 5304.76, with1Child: 5229.40, withSpouseAnd1Child: 5471.36, additionalChildUnder18: 113.04 },
+    "L-1/2": { veteran: 5340.00, withSpouse: 5567.50, with1Child: 5492.14, withSpouseAnd1Child: 5734.10, additionalChildUnder18: 113.04 },
+    "M":     { veteran: 5603.26, withSpouse: 5830.76, with1Child: 5755.40, withSpouseAnd1Child: 5997.36, additionalChildUnder18: 113.04 },
+    "M-1/2": { veteran: 5988.00, withSpouse: 6215.50, with1Child: 6140.14, withSpouseAnd1Child: 6382.10, additionalChildUnder18: 113.04 },
+    "N":     { veteran: 6374.14, withSpouse: 6601.64, with1Child: 6526.28, withSpouseAnd1Child: 6768.24, additionalChildUnder18: 113.04 },
+    "N-1/2": { veteran: 6749.00, withSpouse: 6976.50, with1Child: 6901.14, withSpouseAnd1Child: 7143.10, additionalChildUnder18: 113.04 },
+    "O/P":   { veteran: 7124.70, withSpouse: 7352.20, with1Child: 7276.84, withSpouseAnd1Child: 7518.80, additionalChildUnder18: 113.04 },
+    "R.1":   { veteran: 10180.65, withSpouse: 10408.15, with1Child: 10332.79, withSpouseAnd1Child: 10574.75, additionalChildUnder18: 113.04 },
+    "R.2":   { veteran: 11677.45, withSpouse: 11904.95, with1Child: 11829.59, withSpouseAnd1Child: 12071.55, additionalChildUnder18: 113.04 }
 };
 
 function smcFamilyRate(levelKey, hasSpouse, numChildren) {
