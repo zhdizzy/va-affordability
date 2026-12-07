@@ -450,7 +450,7 @@ export const stateTaxData = {
   "NY": {
     name: "New York",
     avgPropertyTaxRate: 0.0123,
-    assessmentRatio: 0.7,  // statewide typical; NYC Class 1 is ~0.06 and is a real outlier
+    assessmentRatio: 0.7,  // statewide typical; NYC Class 1 is ~0.06 and is a real outlier. Inert for the exemption since 12/4/26: the tier below is market-basis.
     flagged: true,
     flagNote: "S1183 (signed Dec 2025, effective Jan 2, 2026) allows municipalities to grant a full exemption to permanently and totally disabled veterans (RPTL 458-a(11)), but only where the locality adopted it. It is not counted in this estimate; ask your assessor whether your town adopted it. Below 100%, the Alternative Veterans' Exemption (RPTL §458-a) provides: 15% off assessed value for wartime service (cap $12K), +10% for combat zone (cap $8K), +half of disability rating off assessed value (cap $40K base, up to $250K in high-appreciation areas). All caps vary by municipality. Must apply by March 1.",
     sources: [
@@ -458,8 +458,17 @@ export const stateTaxData = {
       { label: "NY Tax Dept Alt Veterans' Exemption", url: "https://www.tax.ny.gov/pit/property/exemption/altvetexempt.htm" }
     ],
     veteranExemption: {
+      // Simplification (12/4/26, same model as state-benefits and property-tax): a flat $40,000 of MARKET value.
+      // RPTL 458-a(2)(c): assessed value x 50% of the disability rating, "provided, however, that such exemption shall not
+      // exceed forty thousand dollars or the product of forty thousand dollars multiplied by the latest state equalization
+      // rate for the assessing unit ... whichever is less." Assessed value is market value x that same rate, so the cap equals
+      // $40,000 of market value wherever the rate is 1.00 or lower. The old basis "assessed" divided $40,000 by 0.7 and
+      // overstated it ($57,143), and prorated: true scaled the CAP by the rating when the statute scales the percentage
+      // (the cap binds at 30%+ on any home over about $267,000). Not modeled: the $12,000 wartime and $8,000 combat
+      // components, locally reduced ($20,000) or increased (up to $250,000) maximums, school taxes where the district has
+      // not opted in (458-a(2)(d)), and 10-20% ratings on homes where half the rating x value is under the cap.
       tiers: [
-        { minRating: 10, requiresPT: false, type: "fixed_amount", basis: "assessed", value: 40000, prorated: true, description: "Alternative Veterans Exemption, disability portion: assessed value reduced by half your VA disability rating, basic maximum $40,000. Localities may set maximums from $20,000 to $250,000, so check yours (RPTL 458-a). New York's full exemption for permanently and totally disabled veterans (RPTL 458-a(11)) applies only where your county, city, town, village, or school district adopted it, so it is not counted here. Ask your assessor whether yours has." }
+        { minRating: 10, requiresPT: false, type: "fixed_amount", basis: "market", value: 40000, description: "Alternative Veterans Exemption, disability portion: assessed value reduced by half your VA disability rating, up to a basic maximum of $40,000 multiplied by your town's equalization rate, which works out to about $40,000 of market value. This estimate uses that maximum. Localities may set maximums from $20,000 to $250,000, and school taxes are covered only where the district opted in, so check yours (RPTL 458-a). New York's full exemption for permanently and totally disabled veterans (RPTL 458-a(11)) applies only where your county, city, town, village, or school district adopted it, so it is not counted here. Ask your assessor whether yours has." }
       ],
       // localOptionNote: RPTL 458-a(11) is a local option (NYS Tax Dept veterans exemption page, updated Oct 30, 2026, read 12/4/26:
       // "Counties, cities, towns, villages, and school districts have the option to offer this exemption"). Its "full" tier was
@@ -721,11 +730,14 @@ export const stateTaxData = {
     avgPropertyTaxRate: 0.0081,
     assessmentRatio: 1,
     flagged: true,
-    flagNote: "UNVERIFIED in the Aug 2026 audit. Census ACS publishes no B25090/B25082 for PR in the form used for the 50 states; the figure that does compute (0.0010) is low-confidence against this 0.0081, so the rate was left untouched. Exemption tiers are pre-audit and were not re-checked against current Puerto Rico law.",
+    flagNote: "UNVERIFIED in the Aug 2026 audit. Census ACS publishes no B25090/B25082 for PR in the form used for the 50 states; the figure that does compute (0.0010) is low-confidence against this 0.0081, so the rate was left untouched. Exemption tiers were re-checked 12/4/26 against CRIM form AS-38 and the Oct 2026 statute audit: the full exemption needs a Social Security or retirement-system disability determination, not a VA rating, so it is not counted here.",
     veteranExemption: {
+      // The "full" tier at 100% was removed 12/4/26. Ley 203-2007 Art. 4 Sec. C gives the total exemption to a "veterano
+      // incapacitado o impedido"; CRIM form AS-38 documents that with a "Determinación de incapacidad de la Administración del
+      // Seguro Social o Sistemas de Retiro del ELA o EUA", not a VA rating. Only the $50,000 tier is keyed to VA compensation
+      // (50% or more). state-benefits carries the full exemption as a noCredit row.
       tiers: [
-        { minRating: 100, requiresPT: false, type: "full", description: "Full exemption on primary residence (≤1,000 sq m urban / 1 cuerda rural)" },
-        { minRating: 50, requiresPT: false, type: "fixed_amount", basis: "market", value: 50000, description: "$50,000 off appraised value" },
+        { minRating: 50, requiresPT: false, type: "fixed_amount", basis: "market", value: 50000, description: "$50,000 off appraised value for a veteran receiving VA compensation at 50% or more. Puerto Rico's full exemption requires a disability determination from Social Security or a government retirement system, so a 100% VA rating alone does not qualify and it is not counted here." },
         { minRating: 0, requiresPT: false, type: "fixed_amount", basis: "market", value: 5000, description: "$5,000 off appraised value (all qualifying veterans)" }
       ],
       defaultDescription: "$5,000 exemption available to all qualifying veterans"
