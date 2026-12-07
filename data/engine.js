@@ -51,6 +51,8 @@ export function annualPropertyTax(price, sd, rating, hasPT) {
     if (ex.type === 'full') taxable = 0;
     else if (ex.type === 'fixed_amount') {
         let amt = ex.value || 0;
+        // pctOfValue tiers (NY RPTL 458-a): two percentage-of-value parts, each with its own cap
+        if (ex.pctOfValue) amt = Math.min(ex.pctOfValue * price, ex.pctCap) + Math.min(ex.ratingShareOfValue * rating / 100 * price, ex.ratingCap);
         if (ex.prorated) amt *= rating / 100;
         taxable = Math.max(0, price - toMarketEquivalent(amt, ex, sd));
     } else if (ex.type === 'percentage') {

@@ -450,7 +450,7 @@ export const stateTaxData = {
   "NY": {
     name: "New York",
     avgPropertyTaxRate: 0.0123,
-    assessmentRatio: 0.7,  // statewide typical; NYC Class 1 is ~0.06 and is a real outlier. Inert for the exemption since 12/4/26: the tier below is market-basis.
+    assessmentRatio: 0.7,  // statewide typical; NYC Class 1 is ~0.06 and is a real outlier. Inert for the exemption since 12/4/26: the tiers below are market-basis.
     flagged: true,
     flagNote: "S1183 (signed Dec 2025, effective Jan 2, 2026) allows municipalities to grant a full exemption to permanently and totally disabled veterans (RPTL 458-a(11)), but only where the locality adopted it. It is not counted in this estimate; ask your assessor whether your town adopted it. Below 100%, the Alternative Veterans' Exemption (RPTL §458-a) provides: 15% off assessed value for wartime service (cap $12K), +10% for combat zone (cap $8K), +half of disability rating off assessed value (cap $40K base, up to $250K in high-appreciation areas). All caps vary by municipality. Must apply by March 1.",
     sources: [
@@ -458,17 +458,24 @@ export const stateTaxData = {
       { label: "NY Tax Dept Alt Veterans' Exemption", url: "https://www.tax.ny.gov/pit/property/exemption/altvetexempt.htm" }
     ],
     veteranExemption: {
-      // Simplification (12/4/26, same model as state-benefits and property-tax): a flat $40,000 of MARKET value.
-      // RPTL 458-a(2)(c): assessed value x 50% of the disability rating, "provided, however, that such exemption shall not
+      // Model (12/7/26, same exact formula as state-benefits and property-tax; the agreement check is in
+      // state-benefits/test/scoring.mjs). RPTL 458-a(2), in market-value terms: (a) wartime component = 15% of assessed value,
+      // not over $12,000 x the equalization rate; (c) disability component, "in addition to the exemptions provided by
+      // paragraphs (a) and (b)", = assessed value x 50% of the rating, "provided, however, that such exemption shall not
       // exceed forty thousand dollars or the product of forty thousand dollars multiplied by the latest state equalization
-      // rate for the assessing unit ... whichever is less." Assessed value is market value x that same rate, so the cap equals
-      // $40,000 of market value wherever the rate is 1.00 or lower. The old basis "assessed" divided $40,000 by 0.7 and
-      // overstated it ($57,143), and prorated: true scaled the CAP by the rating when the statute scales the percentage
-      // (the cap binds at 30%+ on any home over about $267,000). Not modeled: the $12,000 wartime and $8,000 combat
-      // components, locally reduced ($20,000) or increased (up to $250,000) maximums, school taxes where the district has
-      // not opted in (458-a(2)(d)), and 10-20% ratings on homes where half the rating x value is under the cap.
+      // rate for the assessing unit ... whichever is less." Assessed value is market value x that same rate, so each cap is
+      // the same dollars of market value wherever the rate is 1.00 or lower (never basis "assessed", never prorated: the
+      // statute scales the percentage, not the cap). Exact: min(15% x value, $12,000) + min(rating / 2 x value, $40,000).
+      // Every engine computes that exact figure: the tier carries pctOfValue / pctCap (wartime part) and ratingShareOfValue /
+      // ratingCap (disability part), and the fixed_amount branch computes min(pctOfValue x price, pctCap) +
+      // min(ratingShareOfValue x rating x price, ratingCap) in place of `value` (the $52,000 maximum, used only if those
+      // fields are missing). The flat tiers used earlier on 12/7 overstated homes under about $267,000 (30% on a $200,000
+      // home is $42,000, not $52,000). This tool does not ask about wartime service; every
+      // 458-a claimant has it, so the $12,000 rides with the disability part. Not modeled: the $8,000 combat component,
+      // locally reduced or increased maximums, school taxes where the district has not opted in (458-a(2)(d)), and the
+      // $12,000 wartime-only exemption for a veteran with no rating.
       tiers: [
-        { minRating: 10, requiresPT: false, type: "fixed_amount", basis: "market", value: 40000, description: "Alternative Veterans Exemption, disability portion: assessed value reduced by half your VA disability rating, up to a basic maximum of $40,000 multiplied by your town's equalization rate, which works out to about $40,000 of market value. This estimate uses that maximum. Localities may set maximums from $20,000 to $250,000, and school taxes are covered only where the district opted in, so check yours (RPTL 458-a). New York's full exemption for permanently and totally disabled veterans (RPTL 458-a(11)) applies only where your county, city, town, village, or school district adopted it, so it is not counted here. Ask your assessor whether yours has." }
+        { minRating: 10, requiresPT: false, type: "fixed_amount", basis: "market", value: 52000, pctOfValue: 0.15, pctCap: 12000, ratingShareOfValue: 0.5, ratingCap: 40000, description: "Alternative Veterans Exemption: assessed value reduced by 15% for wartime service (basic maximum $12,000) plus half your VA disability rating (basic maximum $40,000). Each maximum is multiplied by your town's equalization rate, so it works out to about the same dollars of market value. This estimate applies both parts to your home price: 15% of the price up to $12,000, plus half your rating times the price up to $40,000, so it tops out at $52,000. Assumes wartime-era service, which the exemption requires. Combat zone service adds up to $8,000 more and is not counted. Localities may set lower or higher maximums, and school taxes are covered only where the district opted in, so check yours (RPTL 458-a). New York's full exemption for permanently and totally disabled veterans (RPTL 458-a(11)) applies only where your county, city, town, village, or school district adopted it, so it is not counted here. Ask your assessor whether yours has." },
       ],
       // localOptionNote: RPTL 458-a(11) is a local option (NYS Tax Dept veterans exemption page, updated Oct 30, 2026, read 12/4/26:
       // "Counties, cities, towns, villages, and school districts have the option to offer this exemption"). Its "full" tier was
